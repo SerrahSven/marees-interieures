@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les marées intérieures</title>
+  <meta name="description" content="Un jeu gratuit en français pour se regarder : îles, énigmes et une mage des marées à qui parler. Sans compte, rien n'est envoyé. Ce n'est pas un diagnostic.">
+  <meta name="theme-color" content="#12242c">
+  <link rel="icon" href="img/icone.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Les marées intérieures">
+  <meta property="og:description" content="Un jeu gratuit en français pour se regarder : îles, énigmes et une mage des marées à qui parler. Sans compte, rien n'est envoyé. Ce n'est pas un diagnostic.">
+  <meta property="og:url" content="https://serrahsven.github.io/marees-interieures/">
+  <meta property="og:image" content="https://serrahsven.github.io/marees-interieures/img/apercu.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="vendor/jspsych.css">
   <link rel="stylesheet" href="vendor/go-nogo.css">
   <link rel="stylesheet" href="vendor/bart.css">
@@ -12,16 +21,36 @@
 <body>
   <header class="barre">
     <h1>Les marées intérieures</h1>
-    <button type="button" id="btn-aide">Besoin d'aide ?</button>
+    <div class="outils"><button type="button" id="btn-parler">Parler à Ysaure</button><button type="button" id="btn-aide">Besoin d'aide ?</button></div>
   </header>
 
-  <main id="scene" aria-live="polite"></main>
+  <main id="scene" aria-live="polite" tabindex="-1"></main>
 
   <aside id="secret" aria-live="polite" hidden></aside>
 
   <footer>
-    <p>Ce jeu ne pose aucun diagnostic. Rien n'est envoyé ni enregistré : tout disparaît quand vous fermez la page.</p>
+    <p>Ce jeu ne pose aucun diagnostic. Rien n'est envoyé ni enregistré : tout disparaît quand vous fermez la page. <button type="button" id="btn-apropos">À propos, sources et vie privée</button></p>
   </footer>
+
+  <dialog id="causerie" aria-labelledby="causerie-titre">
+    <div class="causerie-tete">
+      <img src="img/ysaure.png" alt="">
+      <div>
+        <h2 id="causerie-titre">Ysaure</h2>
+        <p id="causerie-humeur"></p>
+        <p id="complicite"></p>
+      </div>
+      <button type="button" id="causerie-voix" aria-pressed="false" hidden>Lire à voix haute</button>
+      <button type="button" id="causerie-fermer">Fermer</button>
+    </div>
+    <div id="fil" aria-live="polite"></div>
+    <div id="causerie-choix" class="actions"></div>
+    <form id="causerie-saisie" class="saisie">
+      <input type="text" id="mot" maxlength="200" autocomplete="off" placeholder="Par exemple : emmène-moi à la lagune" aria-label="Écrire à Ysaure">
+      <button type="submit">Dire</button>
+    </form>
+    <p class="note">Ysaure est un programme, pas une personne : elle comprend des demandes simples, pas tout. Ce que vous écrivez n'est ni envoyé ni gardé.</p>
+  </dialog>
 
   <dialog id="aide" aria-labelledby="aide-titre">
     <h2 id="aide-titre">Vous n'êtes pas sans recours</h2>
@@ -35,6 +64,25 @@
     <form method="dialog" class="actions" id="aide-actions"><button class="principal">Fermer</button></form>
   </dialog>
 
+  <dialog id="apropos" aria-labelledby="apropos-titre">
+    <h2 id="apropos-titre" tabindex="-1" autofocus>À propos</h2>
+    <p>« Les marées intérieures » est un prototype : un jeu pour se regarder, pas un test validé. Il ne remplace ni un médecin ni un psychologue.</p>
+    <h3>Vos données</h3>
+    <p>Aucun compte, aucune publicité, aucun suivi. Vos réponses et ce que vous écrivez à Ysaure restent dans votre navigateur et disparaissent quand vous fermez la page.</p>
+    <p>Le site est hébergé par GitHub Pages, qui enregistre l'adresse IP des visiteurs pour des raisons de sécurité.</p>
+    <p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis.</p>
+    <h3>Ysaure</h3>
+    <p>Ysaure est un programme, pas une personne. Elle reconnaît des demandes et des phrases simples par des règles et par ressemblance avec des exemples. Ce n'est pas une IA générative : ses réponses sont écrites à l'avance.</p>
+    <h3>Sources</h3>
+    <ul>
+      <li>Portrait : 120 questions IPIP-NEO (J. A. Johnson), version française et textes de G. Gåsodden, licences <a href="vendor/licences/bigfive-questions.txt">des questions</a>, <a href="vendor/licences/bigfive-textes.txt">des textes</a> et <a href="vendor/licences/bigfive-calcul.txt">du calcul</a> (MIT).</li>
+      <li>Humeur : PHQ-9 et GAD-7, dans la version de ReproSchema (<a href="vendor/licences/reproschema.txt">Apache 2.0</a>).</li>
+      <li>Logiciels : <a href="vendor/licences/jspsych.txt">jsPsych</a>, <a href="vendor/licences/jspsych-timelines.txt">ses épreuves</a> et <a href="vendor/licences/inkjs.md">inkjs</a> (MIT).</li>
+      <li>Illustrations : produites avec un générateur d'images par IA.</li>
+    </ul>
+    <form method="dialog" class="actions"><button class="principal">Fermer</button></form>
+  </dialog>
+
   <script src="vendor/jspsych.js"></script>
   <script src="vendor/go-nogo.js"></script>
   <script src="vendor/bart.js"></script>
@@ -44,6 +92,11 @@
   <script src="js/coeur.js"></script>
   <script src="js/carte-marine.js"></script>
   <script src="js/secrets.js"></script>
+  <script src="js/enigmes.js"></script>
+  <script src="js/ressemblance.js"></script>
+  <script src="js/causerie.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/epreuves.js"></script>
   <script src="js/jeu.js"></script>
 </body>
 </html>
