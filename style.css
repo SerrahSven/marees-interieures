@@ -1,0 +1,212 @@
+:root {
+  --abysse: #102a38;
+  --houle: #1f5a68;
+  --lagon: #2f8f8b;
+  --ecume: #e4f1ec;
+  --coquille: #f2c98a;
+  --corail: #c9503a;
+  --encre: #12242c;
+  --recit: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --texte: "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--abysse);
+  color: var(--ecume);
+  font: 1rem/1.55 var(--texte);
+}
+
+.barre, main, footer { width: min(62rem, 100% - 2rem); margin-inline: auto; }
+
+.barre { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .75rem; }
+h1 { margin: 0; font: 700 clamp(1.3rem, 3.5vw, 1.9rem)/1.1 var(--recit); }
+h2 { margin: 0 0 .5rem; font: 700 1.5rem/1.2 var(--recit); }
+h3 { margin: 0 0 .25rem; font: 700 1.15rem/1.3 var(--recit); }
+main { flex: 1; }
+footer { padding-block: .75rem; font-size: .85rem; opacity: .85; }
+footer p { margin: 0; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--ecume);
+  background: var(--houle);
+  border: 2px solid var(--lagon);
+  border-radius: 3px;
+  padding: .55rem 1rem;
+}
+button:hover:not(:disabled) { background: var(--lagon); }
+button:disabled { cursor: default; opacity: .55; }
+button.principal { background: var(--coquille); border-color: var(--coquille); color: var(--encre); font-weight: 600; }
+button.principal:hover:not(:disabled) { background: #ffdba3; }
+:focus-visible { outline: 3px solid var(--coquille); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+
+/* La mer : carte en pixels et îles cliquables */
+.mer {
+  position: relative;
+  aspect-ratio: 320 / 200;
+  /* La réplique d'Ysaure doit rester visible sous la carte. */
+  width: max(min(100%, 32rem), min(100%, calc((100vh - 21rem) * 1.6)));
+  margin-inline: auto;
+  container-type: inline-size;   /* les noms des îles suivent la taille de la carte */
+  border: 4px solid var(--coquille);
+  box-shadow: 0 0 0 4px var(--encre);
+}
+.mer canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.ile {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 27%;
+  height: 34%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+}
+.ile:hover:not(:disabled) { background: rgb(228 241 236 / .14); }
+.ile span {
+  white-space: nowrap;
+  padding: .2rem .6rem;
+  background: var(--encre);
+  border: 2px solid var(--coquille);
+  border-radius: 3px;
+  font: 700 clamp(.68rem, 2.1cqw, 1rem)/1.3 var(--recit);
+}
+.ile:hover span { background: var(--houle); }
+.ile.faite span::after { content: " (explorée)"; font-weight: 400; color: var(--coquille); }
+@container (max-width: 36rem) { .ile.faite span::after { content: " ✓"; } }
+.sous-mer { display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-top: .75rem; }
+.consigne-mer { margin: .75rem 0 0; }
+
+/* Les secrets : cachettes invisibles sur la mer, annonce et carnet de pierres */
+.cache, .cache:hover:not(:disabled) { position: absolute; padding: 0; background: transparent; border: 0; }
+#secret {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2000;
+  width: min(21rem, 100% - 2rem);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  background: var(--encre);
+  border: 3px solid var(--coquille);
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .5);
+}
+#secret h3 { color: var(--coquille); }
+#secret p { margin: .35rem 0 .6rem; font-family: var(--recit); }
+#secret button { display: block; margin-top: .25rem; }
+.pierres { display: inline-flex; gap: 4px; vertical-align: middle; }
+.pierres b { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; background: #c3cfca; color: var(--encre); border: 2px solid var(--coquille); font: 700 1.1rem/1 var(--recit); }
+.pierres b:empty { background: transparent; border-color: #4b6470; }
+.carnet { display: flex; align-items: center; gap: .6rem; margin-right: auto; font-family: var(--recit); }
+
+/* La boîte de dialogue, comme dans un jeu de rôle */
+.dialogue {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--ecume);
+  color: var(--encre);
+  border: 4px solid var(--encre);
+  box-shadow: 0 0 0 4px var(--coquille);
+}
+.dialogue img { width: 6.5rem; height: 6.5rem; flex: none; image-rendering: pixelated; border: 3px solid var(--encre); }
+.dialogue p { margin: 0 0 .4rem; font: 1.08rem/1.6 var(--recit); max-width: 62ch; }
+.dialogue .actions { margin-top: .6rem; }
+.dialogue .actions button:not(.principal) { background: transparent; color: var(--encre); }
+.dialogue .actions button:not(.principal):hover { background: #c5e2dc; }
+.dialogue .portrait, .dialogue .portrait:hover:not(:disabled) { flex: none; align-self: flex-start; padding: 0; background: none; border: 0; }
+
+/* Questionnaires : calme, rien d'autre que la question */
+.feuille { max-width: 40rem; margin: 1rem auto; padding: 1.5rem; background: var(--ecume); color: var(--encre); border-radius: 4px; }
+.maree { height: .7rem; background: #c5ddd8; border: 2px solid var(--encre); }
+.maree span { display: block; height: 100%; background: var(--lagon); transition: width .3s; }
+.compte { margin: .35rem 0 1rem; font-size: .85rem; }
+.consigne { margin: 0 0 .75rem; }
+.question { margin: 0 0 1rem; font: 700 1.35rem/1.4 var(--recit); }
+.reponses { display: grid; gap: .5rem; }
+.reponses button { display: flex; gap: .75rem; text-align: left; background: #fff; color: var(--encre); border-color: var(--houle); }
+.reponses button:hover { background: #cfe8e3; }
+.reponses button.choisie { background: var(--coquille); }
+.reponses kbd { font: 700 1rem var(--texte); color: var(--houle); }
+.feuille .actions button { background: transparent; color: var(--encre); }
+
+/* Mini-jeux */
+.arene { height: 34rem; max-height: 75vh; margin-top: 1rem; background: var(--ecume); color: var(--encre); border-radius: 4px; overflow: auto; }
+.arene .jspsych-content-wrapper { font-family: var(--texte); }
+
+/* Les styles d'origine des mini-jeux visent l'écran entier : on les garde dans l'arène. */
+.arene .jspsych-go-nogo-container .timeline-trial { width: 100%; margin: 1rem 0; }
+.arene .jspsych-go-nogo-container .jspsych-btn-group-grid,
+.arene .jspsych-go-nogo-container .timeline-btn-container {
+  position: static;
+  transform: none;
+  width: 100%;
+  height: auto;
+  justify-content: center;
+}
+.arene .jspsych-go-nogo-container .jspsych-btn { flex: 0 1 16rem; font-size: 1.4rem; padding: 1rem; }
+.arene .jspsych-content-wrapper:has(.bart-container) { height: 100%; }
+/* Le plugin fixe la hauteur du ballon dans la page elle-même : d'où les !important. */
+.arene #jspsych-bart-container { padding: .5rem !important; }
+.arene #jspsych-bart-balloon-container { height: min(17rem, 28vh) !important; margin: .5rem auto !important; }
+.barre button, .arene-bas button { flex: none; white-space: nowrap; }
+.arene #jspsych-bart-balloon-svg { height: 100%; }
+.arene .bart-container { padding: .5rem; }
+.arene-bas { display: flex; justify-content: space-between; gap: 1rem; margin-top: .6rem; font-size: .9rem; }
+
+/* La carte de soi */
+.bilan section { margin-bottom: 1rem; padding: 1.25rem; background: var(--ecume); color: var(--encre); border-radius: 4px; }
+.bilan p { margin: .25rem 0 .6rem; max-width: 70ch; }
+.trait { margin-block: 1rem; }
+.jauge { position: relative; height: .9rem; background: #c5ddd8; border: 2px solid var(--encre); }
+.jauge span { position: absolute; top: -4px; bottom: -4px; width: .5rem; margin-left: -.25rem; background: var(--corail); border: 2px solid var(--encre); }
+.jauge i { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--encre); opacity: .35; }
+.alerte { border: 4px solid var(--corail); }
+.note { font-size: .9rem; }
+
+dialog { max-width: 32rem; padding: 1.5rem; background: var(--ecume); color: var(--encre); border: 5px solid var(--corail); border-radius: 4px; }
+dialog::backdrop { background: rgb(5 20 28 / .75); }
+dialog dt { font: 700 1.8rem var(--recit); }
+dialog dd { margin: 0 0 .6rem; }
+dialog a { color: var(--corail); }
+
+@media (max-width: 34rem) {
+  .dialogue { flex-direction: column; }
+  .dialogue img { width: 4.5rem; height: 4.5rem; }
+}
+
+/* Écran large : la carte à gauche, Ysaure à droite, sans avoir à défiler. */
+@media (min-width: 48rem) and (orientation: landscape) {
+  body:has(.pont) :is(.barre, main, footer) { width: min(75rem, 100% - 2rem); }
+  .pont { display: grid; grid-template-columns: minmax(0, 1fr) clamp(17rem, 28vw, 21rem); gap: 1.25rem; align-items: start; }
+  .pont .mer { width: min(100%, max(22rem, calc((100vh - 12rem) * 1.6))); }
+  .pont .dialogue { display: block; margin-top: 0; padding: .75rem; }
+  .pont .dialogue .portrait { float: left; margin: 0 .75rem .25rem 0; }
+  .pont .dialogue img { width: 4.5rem; height: 4.5rem; }
+  .pont .dialogue .actions { clear: both; }
+  .pont .dialogue p { font-size: 1rem; line-height: 1.5; }
+  .pont .dialogue .actions button { padding: .35rem .8rem; }
+  .pont .consigne-mer { margin: 0; font: 1.1rem/1.5 var(--recit); }
+}
+
+@media (prefers-reduced-motion: reduce) { .maree span { transition: none; } }
+
+@media print {
+  body { background: #fff; color: #000; }
+  .barre button, .actions, footer, #secret { display: none; }
+  .bilan section { border: 1px solid #000; break-inside: avoid; }
+}

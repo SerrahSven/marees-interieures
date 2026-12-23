@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les marées intérieures</title>
+  <link rel="stylesheet" href="vendor/jspsych.css">
+  <link rel="stylesheet" href="vendor/go-nogo.css">
+  <link rel="stylesheet" href="vendor/bart.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <h1>Les marées intérieures</h1>
+    <button type="button" id="btn-aide">Besoin d'aide ?</button>
+  </header>
+
+  <main id="scene" aria-live="polite"></main>
+
+  <aside id="secret" aria-live="polite" hidden></aside>
+
+  <footer>
+    <p>Ce jeu ne pose aucun diagnostic. Rien n'est envoyé ni enregistré : tout disparaît quand vous fermez la page.</p>
+  </footer>
+
+  <dialog id="aide" aria-labelledby="aide-titre">
+    <h2 id="aide-titre">Vous n'êtes pas sans recours</h2>
+    <p id="aide-texte"></p>
+    <dl>
+      <dt><a href="tel:3114">3114</a></dt><dd>Prévention du suicide, gratuit, jour et nuit (France)</dd>
+      <dt><a href="tel:15">15</a></dt><dd>SAMU, en cas d'urgence médicale</dd>
+      <dt><a href="tel:112">112</a></dt><dd>Urgences, partout en Europe</dd>
+    </dl>
+    <p>Un médecin ou une personne de confiance peuvent aussi vous écouter.</p>
+    <form method="dialog" class="actions" id="aide-actions"><button class="principal">Fermer</button></form>
+  </dialog>
+
+  <script src="vendor/jspsych.js"></script>
+  <script src="vendor/go-nogo.js"></script>
+  <script src="vendor/bart.js"></script>
+  <script src="vendor/ink.js"></script>
+  <script src="vendor/bigfive-score.js"></script>
+  <script src="donnees.js"></script>
+  <script src="js/coeur.js"></script>
+  <script src="js/carte-marine.js"></script>
+  <script src="js/secrets.js"></script>
+  <script src="js/jeu.js"></script>
+</body>
+</html>
