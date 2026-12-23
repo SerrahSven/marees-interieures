@@ -345,6 +345,7 @@ body[data-ile]::before {
 #causerie-saisie input { flex: 1; }
 #causerie-saisie button { background: var(--coquille); border-color: var(--coquille); font-weight: 600; }
 #causerie .note { margin: 0; font-size: .8rem; }
+#causerie-sens { align-self: flex-start; }
 
 @keyframes palpite { from { transform: scale(1); } to { transform: scale(1.08); } }
 @keyframes paraitre { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }

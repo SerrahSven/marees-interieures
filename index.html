@@ -50,6 +50,7 @@
       <button type="submit">Dire</button>
     </form>
     <p class="note">Ysaure est un programme, pas une personne : elle comprend des demandes simples, pas tout. Ce que vous écrivez n'est ni envoyé ni gardé.</p>
+    <button type="button" id="causerie-sens" hidden>Aider Ysaure à mieux comprendre (60 Mo à charger)</button>
   </dialog>
 
   <dialog id="aide" aria-labelledby="aide-titre">
@@ -73,6 +74,7 @@
     <p>Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, États-Unis.</p>
     <h3>Ysaure</h3>
     <p>Ysaure est un programme, pas une personne. Elle reconnaît des demandes et des phrases simples par des règles et par ressemblance avec des exemples. Ce n'est pas une IA générative : ses réponses sont écrites à l'avance.</p>
+    <p id="apropos-sens" hidden>Si vous le demandez, un petit modèle d'IA compare aussi le sens de vos phrases à ces exemples. Il tourne dans votre navigateur, ne rédige rien et n'envoie rien ; une fois chargé, il reste dans le cache du navigateur. Il s'agit de moz-embeddings-en-fr de Mozilla (<a href="comprehension/modele/LICENCE.txt">licence MIT</a>), avec Transformers.js (<a href="comprehension/moteur/LICENCE-transformers.txt">Apache 2.0</a>) et ONNX Runtime (<a href="comprehension/moteur/LICENCE-onnxruntime.txt">MIT</a>).</p>
     <h3>Sources</h3>
     <ul>
       <li>Portrait : 120 questions IPIP-NEO (J. A. Johnson), version française et textes de G. Gåsodden, licences <a href="vendor/licences/bigfive-questions.txt">des questions</a>, <a href="vendor/licences/bigfive-textes.txt">des textes</a> et <a href="vendor/licences/bigfive-calcul.txt">du calcul</a> (MIT).</li>
@@ -94,6 +96,7 @@
   <script src="js/secrets.js"></script>
   <script src="js/enigmes.js"></script>
   <script src="js/ressemblance.js"></script>
+  <script src="js/sens.js"></script>
   <script src="js/causerie.js"></script>
   <script src="js/textures.js"></script>
   <script src="js/epreuves.js"></script>

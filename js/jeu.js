@@ -673,6 +673,29 @@
     derouler();
     if (ysaure.nom()) dit('elle', `Heureuse de vous retrouver, ${ysaure.nom()}.`);
   }
+  // Compréhension avancée, facultative : proposée seulement si ses fichiers accompagnent le jeu.
+  const btnSens = document.getElementById('causerie-sens');
+  let lireSens = null;
+  let lectures = Promise.resolve();      // une phrase à la fois, dans l'ordre où elles sont dites
+  if (location.protocol !== 'file:') {
+    fetch('comprehension/moteur/transformers.min.js', { method: 'HEAD' }).then(r => {
+      btnSens.hidden = !r.ok;
+      document.getElementById('apropos-sens').hidden = !r.ok;
+    }).catch(() => {});
+  }
+  btnSens.addEventListener('click', async () => {
+    btnSens.disabled = true;
+    btnSens.textContent = 'Chargement du modèle…';
+    try {
+      lireSens = await Sens.charger(Ressemblance.EXEMPLES);
+      btnSens.textContent = 'Ysaure écoute le sens de vos phrases';
+    } catch (erreur) {
+      console.warn(erreur);
+      btnSens.disabled = false;
+      btnSens.textContent = 'Le chargement a échoué : réessayer (60 Mo)';
+    }
+  });
+
   let confidences = 0;
   document.getElementById('causerie-saisie').addEventListener('submit', e => {
     e.preventDefault();
@@ -680,9 +703,13 @@
     const texte = champ.value.trim();
     if (!texte) return;
     champ.value = '';
+    if (!lireSens) return entendre(texte);
+    lectures = lectures.then(async () => entendre(texte, await lireSens(texte).catch(() => null)));
+  });
+  function entendre(texte, sens) {
     window.speechSynthesis?.cancel();
     executer();                  // un ordre encore en attente est exécuté, jamais oublié
-    const r = ysaure.comprendre(texte, contexte());
+    const r = ysaure.comprendre(texte, { ...contexte(), sens });
     const effet = r.action ? agir(r.action) : {};
     dit('moi', texte);
     (effet.lignes || r.lignes).forEach(l => dit('elle', l));
@@ -694,7 +721,7 @@
       aFaire = effet.apres;
       minuterie = setTimeout(fermer, 900);
     }
-  });
+  }
   document.getElementById('causerie-fermer').addEventListener('click', fermer);
   btnParler.addEventListener('click', parler);
 

@@ -359,6 +359,12 @@
   const FAIBLES = ['joie', 'enigme', 'accord', 'preference'];
   // Avec ces mots-là, on ne devine pas une commande de jeu : on écoute.
   const LOURD = /\b(souffr|douleur|mal\b|vie\b|mort|peux plus|a bout|craqu|pleur|seule?\b|horrible|insupportable)/;
+  // À partir de quelle ressemblance (et quelle avance sur la famille suivante) demander, ou agir sans demander.
+  const SEUILS = {
+    mots: { doute: [.36, .1], sur: [.55, .2] },
+    motsCauserie: { doute: [.5, .1], sur: [.55, .2] },
+    sens: { doute: [.46, .05], sur: [.55, .13], mefiant: true }
+  };
   const ECOUTE = [
     'Je vous écoute. Continuez, prenez le temps qu\'il faut.',
     'Je vous écoute. Cela fait beaucoup à porter. Dites-m\'en autant que vous voulez.',
@@ -374,7 +380,7 @@
   const OUI = /^(oui|ouais|volontiers|d accord|ok|vas y|allez|allons y|avec plaisir|je veux bien|c est ca)\b/;
   const PRIVE = 'Ce que vous écrivez n\'est ni envoyé ni gardé. Tout reste dans cette page et disparaît quand vous la fermez.';
   const DIAGNOSTIC = 'Ce jeu ne pose aucun diagnostic, et moi non plus. Si la question vous pèse, un médecin ou un psychologue saura l\'examiner avec vous.';
-  const NATURE = 'Je suis un personnage de jeu : un petit programme qui compare vos mots à des phrases qu\'on lui a apprises. Ni une personne, ni une intelligence.';
+  const NATURE = 'Je suis un personnage de jeu : un petit programme qui compare vos mots à des phrases qu\'on lui a apprises. Ni une personne, ni une IA qui invente : mes réponses sont écrites à l\'avance.';
 
   function session() {
     let nom = null;
@@ -424,17 +430,33 @@
       }
     }
 
+    // L'avis d'un classement : agir (net), demander (doute), ou null s'il est trop faible pour s'y fier.
+    function entendre({ nom: famille, score, avance }, { doute, sur, mefiant }, p, contexte) {
+      if (famille === 'rien' || score < doute[0] || avance < doute[1]) return null;
+      const idee = proposer(famille, cible(p), p, contexte);
+      if (!idee) return null;
+      // « Je ne veux pas… » ne doit jamais déclencher ce qu'on refuse ; après un « pas » ou un « non », on ne devine pas.
+      if (['aller', 'recommencer', 'devinette', 'rejouer'].includes(famille)) {
+        if (/\b(ne|n)\b.*\b(pas|plus|jamais)\b|^pas\b|\bsurtout pas\b/.test(p)) {
+          return { agir: () => rendre('refus', ['Très bien, je ne touche à rien.'], null, 'reve') };
+        }
+        if (mefiant && /\b(pas|jamais)\b|^non\b/.test(p)) return null;
+      }
+      return score >= sur[0] && avance >= sur[1] && !idee.prudent ? { agir: idee.resultat } : { demander: idee };
+    }
+
+    // Une lecture nette l'emporte, qu'elle vienne du sens (un modèle, s'il y en a un) ou des mots et des
+    // lettres ; à défaut, on demande, en croyant d'abord le sens.
     function parRessemblance(r, p, contexte) {
       if (r.intention === 'causer' && !FAIBLES.includes(r.sujet) || LOURD.test(p)) return r;
-      const { nom: famille, score, avance } = R.classer(masquer(p));
-      if (famille === 'rien' || score < (r.intention === 'causer' ? .5 : .36) || avance < .1) return r;
-      const idee = proposer(famille, cible(p), p, contexte);
-      if (!idee) return r;
-      // « Je ne veux pas… » ne doit jamais déclencher ce qu'on refuse.
-      if (['aller', 'recommencer', 'devinette', 'rejouer'].includes(famille) && /\b(ne|n)\b.*\b(pas|plus|jamais)\b|^pas\b|\bsurtout pas\b/.test(p)) {
-        return rendre('refus', ['Très bien, je ne touche à rien.'], null, 'reve');
-      }
-      if (score >= .55 && avance >= .2 && !idee.prudent) return idee.resultat();
+      const avis = [
+        contexte.sens && entendre(contexte.sens, SEUILS.sens, p, contexte),
+        entendre(R.classer(masquer(p)), r.intention === 'causer' ? SEUILS.motsCauserie : SEUILS.mots, p, contexte)
+      ].filter(Boolean);
+      const net = avis.find(a => a.agir);
+      if (net) return net.agir();
+      if (!avis.length) return r;
+      const idee = avis[0].demander;
       offre = { oui: idee.resultat, non: 'Alors dites-le autrement. « Que peux-tu faire ? » montre des exemples.' };
       return rendre('confirmer', [`Voulez-vous dire ${idee.libelle} ?`], null, 'reve');
     }
@@ -504,7 +526,10 @@
       if (!partie && /\b(efface|effacer|supprime|supprimer)\b|tout recommencer|recommencer? (tout )?a zero|repartir de zero|jeter tout|tout jeter/.test(p)) {
         return rendre('effacer', ['Tout effacer : réponses, perles et secrets. Cela ne se rattrape pas. Écrivez « oui » pour confirmer, « non » pour garder.'], null, 'grave');
       }
-      if (/\b(recommence|recommencer|recommencons|reinitialise|reessayer|reessaye)\b|remets? a zero|nouvelle (mosaique|grille)/.test(p)) {
+      // « Je recommence le sport » ne parle pas de l'énigme : après le verbe, rien, ou quelque chose du jeu.
+      const reprise = p.match(/\b(?:recommence|recommencer|recommencons|reinitialise|reessayer|reessaye)\b\s*(.*)$/);
+      const duJeu = reprise && /^($|((l|cette|la|le|les|ma|mon) )?(enigme|epreuve|mosaique|grille|partie|jeu|serrure|jarres|lanternes?|traversee|air|temple)\b|(depuis|a zero|du debut|au debut|du depart|tout|ca|cela|stp|s il|svp|encore|une fois|maintenant|la)\b)/.test(reprise[1]);
+      if (duJeu || /remets? a zero|nouvelle (mosaique|grille)/.test(p)) {
         return rendre('recommencer', ['On reprend au début.'], { type: 'recommencer' });
       }
       if (/\b(rejoue|rejouer|reecoute|reecouter|reentendre|rechante)\b|encore (une fois )?(la|cette) (musique|melodie)|pas (bien )?entendu|rien entendu|remets? (la|cette) (musique|melodie)/.test(p)) {
@@ -628,7 +653,7 @@
   const defaut = session();
   const repondre = texte => defaut.comprendre(texte);
 
-  const Causerie = { detresse, theme, repondre, session, DEVINETTES_YSAURE };
+  const Causerie = { detresse, theme, repondre, session, DEVINETTES_YSAURE, SEUILS };
   if (typeof module !== 'undefined' && module.exports) module.exports = Causerie;
   else racine.Causerie = Causerie;
 })(this);
